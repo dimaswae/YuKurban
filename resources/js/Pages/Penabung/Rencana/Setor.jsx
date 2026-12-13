@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import PenabungLayout from '@/Layouts/PenabungLayout';
 import InputLabel from '@/Components/InputLabel';
-import TextInput from '@/Components/TextInput';
+import NominalInput from '@/Components/NominalInput';
 import InputError from '@/Components/InputError';
 import PrimaryButton from '@/Components/PrimaryButton';
 import { formatRupiah } from '@/Utils/format';
@@ -55,11 +55,10 @@ export default function RencanaSetor({ plan }) {
                                             key={amt}
                                             type="button"
                                             onClick={() => setData('amount', amt)}
-                                            className={`p-3 rounded-btn border text-left font-bold text-xs sm:text-sm tabular-nums transition-all ${
-                                                isSelected
-                                                    ? 'border-green-600 bg-green-50 text-green-700 ring-1 ring-green-600 shadow-sm'
-                                                    : 'border-border bg-surface text-text hover:bg-white'
-                                            }`}
+                                            className={`p-3 rounded-btn border text-left font-bold text-xs sm:text-sm tabular-nums transition-all ${isSelected
+                                                ? 'border-green-600 bg-green-50 text-green-700 ring-1 ring-green-600 shadow-sm'
+                                                : 'border-border bg-surface text-text hover:bg-white'
+                                                }`}
                                         >
                                             {formatRupiah(amt)}
                                             {amt === plan.monthly_amount && (
@@ -76,15 +75,13 @@ export default function RencanaSetor({ plan }) {
                         {/* Input Nominal Bebas */}
                         <div>
                             <InputLabel htmlFor="amount" value="Atau Masukkan Nominal Sendiri (Rp)" className="text-xs font-bold text-text" />
-                            <TextInput
+                            <NominalInput
                                 id="amount"
-                                type="number"
-                                step="10000"
-                                min="10000"
                                 name="amount"
                                 value={data.amount}
-                                className="mt-1 block w-full tabular-nums text-base font-bold text-green-900"
-                                onChange={(e) => setData('amount', parseInt(e.target.value, 10) || 0)}
+                                placeholder="Minimal 10.000"
+                                className="text-base font-bold text-green-900"
+                                onValueChange={(val) => setData('amount', val)}
                                 required
                             />
                             <p className="text-[11px] text-muted mt-1">Minimal setoran Rp 10.000.</p>

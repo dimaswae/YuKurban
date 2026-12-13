@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import PeternakLayout from '@/Layouts/PeternakLayout';
 import InputLabel from '@/Components/InputLabel';
+import NominalInput from '@/Components/NominalInput';
 import TextInput from '@/Components/TextInput';
 import InputError from '@/Components/InputError';
 import PrimaryButton from '@/Components/PrimaryButton';
@@ -25,7 +26,7 @@ export default function HewanCreate({ regions = [], minAges = {}, defaultRegionI
         setData((prev) => ({
             ...prev,
             type: newType,
-            age_months: Math.max(prev.age_months, requiredMinAge),
+            age_months: prev.age_months === '' ? requiredMinAge : Math.max(Number(prev.age_months), requiredMinAge),
         }));
     };
 
@@ -112,12 +113,16 @@ export default function HewanCreate({ regions = [], minAges = {}, defaultRegionI
                                 <InputLabel htmlFor="age_months" value="Umur Hewan (Bulan)" className="text-xs font-bold text-text" />
                                 <TextInput
                                     id="age_months"
-                                    type="number"
-                                    min={currentMinAge}
+                                    type="text"
+                                    inputMode="numeric"
                                     name="age_months"
                                     value={data.age_months}
+                                    placeholder={`Minimal ${currentMinAge}`}
                                     className="mt-1 block w-full tabular-nums"
-                                    onChange={(e) => setData('age_months', parseInt(e.target.value, 10) || 0)}
+                                    onChange={(e) => {
+                                        const raw = e.target.value.replace(/\D/g, '');
+                                        setData('age_months', raw === '' ? '' : parseInt(raw, 10));
+                                    }}
                                     required
                                 />
                                 <p className="text-[11px] text-green-700 mt-1 flex items-center gap-1 font-medium">
@@ -136,8 +141,9 @@ export default function HewanCreate({ regions = [], minAges = {}, defaultRegionI
                                     min="10"
                                     name="weight_kg"
                                     value={data.weight_kg}
+                                    placeholder="Contoh: 30"
                                     className="mt-1 block w-full tabular-nums"
-                                    onChange={(e) => setData('weight_kg', parseFloat(e.target.value) || 0)}
+                                    onChange={(e) => setData('weight_kg', e.target.value)}
                                     required
                                 />
                                 <InputError message={errors.weight_kg} className="mt-1 text-xs" />
@@ -147,15 +153,13 @@ export default function HewanCreate({ regions = [], minAges = {}, defaultRegionI
                         {/* Harga Hewan */}
                         <div>
                             <InputLabel htmlFor="price" value="Harga Hewan Kurban (Rp)" className="text-xs font-bold text-text" />
-                            <TextInput
+                            <NominalInput
                                 id="price"
-                                type="number"
-                                step="50000"
-                                min="1000000"
                                 name="price"
                                 value={data.price}
-                                className="mt-1 block w-full tabular-nums text-base font-bold text-green-900"
-                                onChange={(e) => setData('price', parseInt(e.target.value, 10) || 0)}
+                                placeholder="Minimal 1.000.000"
+                                className="text-base font-bold text-green-900"
+                                onValueChange={(val) => setData('price', val)}
                                 required
                             />
                             <p className="text-[11px] text-muted mt-1">Harga kotor sebelum dipotong komisi platform saat payout.</p>

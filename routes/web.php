@@ -122,6 +122,36 @@ Route::middleware(['auth', 'role:penabung'])->group(function () {
     Route::get('/akun', function (Request $request) {
         return Inertia::render('Penabung/Akun');
     })->name('akun');
+
+    Route::get('/notifikasi', function (Request $request) {
+        $notifications = $request->user()->notifications()->latest()->limit(50)->get()->map(function ($n) {
+            return [
+                'id' => $n->id,
+                'title' => $n->data['title'] ?? 'Pemberitahuan',
+                'body' => $n->data['body'] ?? ($n->data['message'] ?? ''),
+                'url' => $n->data['url'] ?? null,
+                'read_at' => $n->read_at?->toIso8601String(),
+                'created_at' => $n->created_at->format('d M Y H:i'),
+            ];
+        });
+
+        return Inertia::render('Penabung/Notifikasi', [
+            'notifications' => $notifications,
+        ]);
+    })->name('notifikasi');
+
+    Route::post('/notifikasi/baca-semua', function (Request $request) {
+        $request->user()->unreadNotifications->markAsRead();
+
+        return back()->with('success', 'Semua notifikasi ditandai sudah dibaca.');
+    })->name('notifikasi.read-all');
+
+    Route::post('/notifikasi/{id}/baca', function (Request $request, string $id) {
+        $notification = $request->user()->notifications()->where('id', $id)->firstOrFail();
+        $notification->markAsRead();
+
+        return back();
+    })->name('notifikasi.read');
 });
 
 /*
@@ -148,6 +178,7 @@ Route::prefix('peternak')->name('peternak.')->middleware(['auth', 'role:peternak
     Route::post('/pesanan/{order}/siap', [PeternakOrderController::class, 'markReady'])->name('pesanan.ready');
     Route::post('/pesanan/{order}/catatan', [PeternakOrderController::class, 'addNote'])->name('pesanan.note');
     Route::get('/payout', [PeternakOrderController::class, 'payoutIndex'])->name('payout.index');
+    Route::get('/pembayaran', [PeternakOrderController::class, 'payoutIndex'])->name('pembayaran.index');
 
     // Bantuan & Pengumuman Peternak (Fase 7)
     Route::get('/bantuan', [PeternakTicketController::class, 'index'])->name('bantuan');

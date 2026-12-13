@@ -18,9 +18,9 @@
         <!-- Scripts -->
         @routes
         <script>
-            // Vercel terminates TLS before the PHP function, so Ziggy can see
-            // the incoming request as HTTP. Keep client-side named routes HTTPS.
-            Ziggy.url = @json(secure_url('/'));
+            // Force HTTPS on Vercel/production where TLS may terminate upstream,
+            // while preserving the active HTTP scheme/host for local development.
+            Ziggy.url = @json((! app()->environment(['local', 'testing']) || env('VERCEL') || request()->isSecure()) ? secure_url('/') : request()->getSchemeAndHttpHost());
         </script>
         @viteReactRefresh
         @vite(['resources/js/app.jsx', "resources/js/Pages/{$page['component']}.jsx"])

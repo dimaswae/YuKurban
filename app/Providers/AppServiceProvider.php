@@ -26,7 +26,7 @@ class AppServiceProvider extends ServiceProvider
         // Vercel's PHP runtime can report Laravel's environment as "local"
         // while the public request is terminated over HTTPS. Trust the Vercel
         // runtime marker as well so URL generation (including Ziggy) is HTTPS.
-        if (! $this->app->environment('local') || env('VERCEL')) {
+        if (! $this->app->environment(['local', 'testing']) || env('VERCEL')) {
             URL::forceScheme('https');
         }
     }

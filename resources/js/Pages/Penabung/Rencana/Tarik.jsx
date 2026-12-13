@@ -2,6 +2,7 @@ import React from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import PenabungLayout from '@/Layouts/PenabungLayout';
 import InputLabel from '@/Components/InputLabel';
+import NominalInput from '@/Components/NominalInput';
 import TextInput from '@/Components/TextInput';
 import InputError from '@/Components/InputError';
 import PrimaryButton from '@/Components/PrimaryButton';
@@ -10,7 +11,7 @@ import { ArrowLeft, AlertTriangle, ShieldCheck } from 'lucide-react';
 
 export default function RencanaTarik({ plan }) {
     const { data, setData, post, processing, errors } = useForm({
-        amount: Math.min(plan.balance_cached, 500000),
+        amount: plan.balance_cached > 0 ? Math.min(plan.balance_cached, 500000) : '',
         reason: 'Kebutuhan mendesak',
     });
 
@@ -55,16 +56,13 @@ export default function RencanaTarik({ plan }) {
                         <form onSubmit={submit} className="space-y-6">
                             <div>
                                 <InputLabel htmlFor="amount" value="Nominal yang Ingin Ditarik (Rp)" className="text-xs font-bold text-text" />
-                                <TextInput
+                                <NominalInput
                                     id="amount"
-                                    type="number"
-                                    step="10000"
-                                    min="10000"
-                                    max={plan.balance_cached}
                                     name="amount"
                                     value={data.amount}
-                                    className="mt-1 block w-full tabular-nums text-base font-bold text-text"
-                                    onChange={(e) => setData('amount', parseInt(e.target.value, 10) || 0)}
+                                    placeholder="Masukkan nominal penarikan"
+                                    className="text-base font-bold text-text"
+                                    onValueChange={(val) => setData('amount', val)}
                                     required
                                 />
                                 <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted">
@@ -113,7 +111,7 @@ export default function RencanaTarik({ plan }) {
                                     Batal
                                 </Link>
                                 <PrimaryButton
-                                    disabled={processing || data.amount <= 0 || data.amount > plan.balance_cached}
+                                    disabled={processing || !data.amount || Number(data.amount) <= 0 || Number(data.amount) > plan.balance_cached}
                                     className="bg-danger hover:bg-danger/90 active:bg-danger"
                                 >
                                     {processing ? 'Memproses Penarikan...' : 'Konfirmasi Tarik Dana'}

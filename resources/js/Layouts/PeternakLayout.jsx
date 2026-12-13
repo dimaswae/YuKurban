@@ -10,7 +10,7 @@ export default function PeternakLayout({ children, title }) {
         { name: 'Beranda', href: '/peternak/beranda', icon: Home, active: currentUrl === '/peternak/beranda' },
         { name: 'Hewan', href: '/peternak/hewan', icon: Compass, active: currentUrl.startsWith('/peternak/hewan') },
         { name: 'Pesanan', href: '/peternak/pesanan', icon: ClipboardList, active: currentUrl.startsWith('/peternak/pesanan') },
-        { name: 'Payout', href: '/peternak/pembayaran', icon: CreditCard, active: currentUrl.startsWith('/peternak/pembayaran') },
+        { name: 'Payout', href: '/peternak/pembayaran', icon: CreditCard, active: currentUrl.startsWith('/peternak/pembayaran') || currentUrl.startsWith('/peternak/payout') },
         { name: 'Akun', href: '/peternak/profil', icon: User, active: currentUrl.startsWith('/peternak/profil') || currentUrl.startsWith('/akun') },
     ];
 
@@ -47,11 +47,10 @@ export default function PeternakLayout({ children, title }) {
                                     <Link
                                         key={item.name}
                                         href={item.href}
-                                        className={`flex items-center gap-2 px-3 py-2 rounded-btn text-sm font-medium transition-colors ${
-                                            item.active
-                                                ? 'bg-green-50 text-green-600 font-semibold'
-                                                : 'text-muted hover:text-green-700 hover:bg-green-50/50'
-                                        }`}
+                                        className={`flex items-center gap-2 px-3 py-2 rounded-btn text-sm font-medium transition-colors ${item.active
+                                            ? 'bg-green-50 text-green-600 font-semibold'
+                                            : 'text-muted hover:text-green-700 hover:bg-green-50/50'
+                                            }`}
                                     >
                                         <Icon className="w-4 h-4" />
                                         <span>{item.name}</span>
@@ -107,11 +106,10 @@ export default function PeternakLayout({ children, title }) {
                             <Link
                                 key={item.name}
                                 href={item.href}
-                                className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
-                                    item.active
-                                        ? 'text-green-600 font-semibold'
-                                        : 'text-muted hover:text-green-700'
-                                }`}
+                                className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${item.active
+                                    ? 'text-green-600 font-semibold'
+                                    : 'text-muted hover:text-green-700'
+                                    }`}
                             >
                                 <Icon className={`w-5 h-5 ${item.active ? 'stroke-[2.5]' : 'stroke-[1.75]'}`} />
                                 <span>{item.name}</span>

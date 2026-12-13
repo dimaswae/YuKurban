@@ -4,6 +4,7 @@ import PenabungLayout from '@/Layouts/PenabungLayout';
 import InputLabel from '@/Components/InputLabel';
 import TextInput from '@/Components/TextInput';
 import InputError from '@/Components/InputError';
+import NominalInput from '@/Components/NominalInput';
 import PrimaryButton from '@/Components/PrimaryButton';
 import Checkbox from '@/Components/Checkbox';
 import { formatRupiah } from '@/Utils/format';
@@ -32,7 +33,16 @@ export default function RencanaCreate({ tiers = [], defaultYear }) {
     };
 
     const handleTargetAmountChange = (val) => {
-        const amount = parseInt(val, 10) || 0;
+        if (val === '' || val === null || val === undefined) {
+            setData((prev) => ({
+                ...prev,
+                target_amount: '',
+                monthly_amount: '',
+            }));
+            return;
+        }
+        const amount = parseInt(val, 10);
+        if (Number.isNaN(amount)) return;
         setData((prev) => ({
             ...prev,
             target_amount: amount,
@@ -90,11 +100,10 @@ export default function RencanaCreate({ tiers = [], defaultYear }) {
                                                 key={t.id}
                                                 type="button"
                                                 onClick={() => handleTierSelect(t)}
-                                                className={`p-3.5 rounded-card border text-left transition-all ${
-                                                    isSelected
-                                                        ? 'border-green-600 bg-green-50/50 shadow-sm ring-1 ring-green-600'
-                                                        : 'border-border bg-surface hover:bg-white'
-                                                }`}
+                                                className={`p-3.5 rounded-card border text-left transition-all ${isSelected
+                                                    ? 'border-green-600 bg-green-50/50 shadow-sm ring-1 ring-green-600'
+                                                    : 'border-border bg-surface hover:bg-white'
+                                                    }`}
                                             >
                                                 <div className="flex items-center justify-between">
                                                     <span className="font-bold text-xs uppercase tracking-wider text-green-900">
@@ -122,15 +131,12 @@ export default function RencanaCreate({ tiers = [], defaultYear }) {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <InputLabel htmlFor="target_amount" value="Target Nominal (Rp)" className="text-xs font-bold text-text" />
-                                <TextInput
+                                <NominalInput
                                     id="target_amount"
-                                    type="number"
-                                    step="50000"
-                                    min="500000"
                                     name="target_amount"
                                     value={data.target_amount}
-                                    className="mt-1 block w-full tabular-nums"
-                                    onChange={(e) => handleTargetAmountChange(e.target.value)}
+                                    placeholder="Minimal 500.000"
+                                    onValueChange={handleTargetAmountChange}
                                     required
                                 />
                                 <InputError message={errors.target_amount} className="mt-1 text-xs" />
@@ -158,19 +164,16 @@ export default function RencanaCreate({ tiers = [], defaultYear }) {
                         {/* Cicilan per bulan */}
                         <div>
                             <InputLabel htmlFor="monthly_amount" value="Nominal Cicilan per Bulan (Rp)" className="text-xs font-bold text-text" />
-                            <TextInput
+                            <NominalInput
                                 id="monthly_amount"
-                                type="number"
-                                step="10000"
-                                min="10000"
                                 name="monthly_amount"
                                 value={data.monthly_amount}
-                                className="mt-1 block w-full tabular-nums"
-                                onChange={(e) => setData('monthly_amount', parseInt(e.target.value, 10) || 0)}
+                                placeholder="Minimal 50.000"
+                                onValueChange={(val) => setData('monthly_amount', val)}
                                 required
                             />
                             <p className="text-[11px] text-muted mt-1">
-                                Rekomendasi cicilan: <strong>{formatRupiah(data.monthly_amount)}</strong>/bulan untuk mencapai target.
+                                Rekomendasi cicilan: <strong>{formatRupiah(data.monthly_amount || 0)}</strong>/bulan untuk mencapai target (minimal Rp 50.000).
                             </p>
                             <InputError message={errors.monthly_amount} className="mt-1 text-xs" />
                         </div>
